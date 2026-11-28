@@ -1,0 +1,68 @@
+[
+	{
+		"feature": "batch-single",
+		"caption": "Batch insert, rename, or delete a YAML frontmatter property with live preview.",
+		"note": "Projects/Launch.md",
+		"commands": ["properties-batch-wrangler:batch-wrangle-property"],
+		"wait": 800
+	},
+	{
+		"feature": "property-inventory",
+		"caption": "Inspect all frontmatter keys, note counts, and detected value types across your vault.",
+		"note": "Projects/Launch.md",
+		"commands": ["properties-batch-wrangler:inspect-property-inventory"],
+		"wait": 800
+	},
+	{
+		"feature": "pipeline-builder",
+		"caption": "Build chained multi-step property pipelines with conditional filters.",
+		"note": "Projects/Launch.md",
+		"commands": ["properties-batch-wrangler:open-property-pipeline"],
+		"wait": 800
+	},
+	{
+		"feature": "diff-preview",
+		"caption": "Inspect side-by-side before and after YAML frontmatter diffs before applying.",
+		"note": "Projects/Launch.md",
+		"commands": ["properties-batch-wrangler:open-property-pipeline"],
+		"wait": 800
+	},
+	{
+		"feature": "saved-recipes",
+		"caption": "Run or manage saved multi-step wrangler recipes in one click.",
+		"note": "Projects/Launch.md",
+		"commands": ["properties-batch-wrangler:open-wrangler-recipes"],
+		"wait": 800
+	},
+	{
+		"feature": "what-pro",
+		"caption": "Interactive What Pro adds modal with sample demos.",
+		"note": "Projects/Launch.md",
+		"commands": ["properties-batch-wrangler:what-pro-adds"],
+		"wait": 800
+	},
+	{
+		"feature": "settings",
+		"caption": "Settings tab with default scope, status bar toggle, and Pro controls.",
+		"note": "Projects/Launch.md",
+		"eval": "app.setting.open(); app.setting.openTabById('properties-batch-wrangler');",
+		"wait": 800,
+		"after": "app.setting.close();"
+	},
+	{
+		"feature": "properties-batch-wrangler",
+		"caption": "Preview and apply a batch property update in Obsidian.",
+		"frames": [
+			{
+				"note": "Projects/Launch.md",
+				"commands": ["properties-batch-wrangler:batch-wrangle-property"],
+				"hold": 1200
+			},
+			{
+				"note": "Projects/Launch.md",
+				"commands": ["properties-batch-wrangler:inspect-property-inventory"],
+				"hold": 1200
+			}
+		]
+	}
+]

@@ -1,0 +1,15 @@
+{
+	"id": "properties-batch-wrangler",
+	"name": "Properties Batch Wrangler",
+	"version": "1.0.0",
+	"changes": [],
+	"tip": "Run \"Batch wrangle a property\" from the command palette or click the ribbon icon to preview and update YAML frontmatter across a folder or tag.",
+	"thanks": "Hi, I am Michael, a solo developer in Poland. Properties Batch Wrangler is one of over 100 small plugins that I make. Thank you for keeping your vault properties tidy with it.",
+	"related": [
+		{
+			"id": "vault-schema-guard",
+			"name": "Vault Schema Guard",
+			"blurb": "Validate YAML frontmatter against folder and tag schemas with live warnings and batch fixes."
+		}
+	]
+}

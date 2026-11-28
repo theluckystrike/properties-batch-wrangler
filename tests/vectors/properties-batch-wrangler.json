@@ -1,0 +1,660 @@
+{
+ "slug": "properties-batch-wrangler",
+ "module": "properties-batch-wrangler/src/wrangler",
+ "function": "planSingleNotePipeline",
+ "cases": [
+  {
+   "name": "folder-scope-insert-adds-property-and-preserves-body",
+   "args": [
+    "Projects/Launch.md",
+    "---\ntitle: Launch\n---\n# Launch\nBody line.\n",
+    {
+     "type": "folder",
+     "value": "Projects"
+    },
+    [],
+    [
+     {
+      "kind": "insert",
+      "key": "status",
+      "value": "draft",
+      "valueType": "string",
+      "overwrite": false
+     }
+    ]
+   ],
+   "expected": {
+    "path": "Projects/Launch.md",
+    "matchedScope": true,
+    "matchedFilters": true,
+    "changed": true,
+    "beforeFrontmatter": "title: Launch",
+    "afterFrontmatter": "title: Launch\nstatus: draft",
+    "nextContent": "---\ntitle: Launch\nstatus: draft\n---\n# Launch\nBody line.\n",
+    "changes": [
+     {
+      "key": "status",
+      "action": "inserted",
+      "after": "draft"
+     }
+    ],
+    "diffLines": [
+     {
+      "kind": "same",
+      "beforeLine": "title: Launch",
+      "afterLine": "title: Launch"
+     },
+     {
+      "kind": "added",
+      "beforeLine": "",
+      "afterLine": "status: draft"
+     }
+    ]
+   }
+  },
+  {
+   "name": "unmatched-folder-is-skipped",
+   "args": [
+    "Archive/Old.md",
+    "---\ntitle: Old\n---\nBody\n",
+    {
+     "type": "folder",
+     "value": "Projects"
+    },
+    [],
+    [
+     {
+      "kind": "delete",
+      "key": "title"
+     }
+    ]
+   ],
+   "expected": {
+    "path": "Archive/Old.md",
+    "matchedScope": false,
+    "matchedFilters": false,
+    "changed": false,
+    "beforeFrontmatter": "title: Old",
+    "afterFrontmatter": "title: Old",
+    "nextContent": "---\ntitle: Old\n---\nBody\n",
+    "changes": [],
+    "diffLines": []
+   }
+  },
+  {
+   "name": "tag-scope-rename-and-delete-preserve-other-keys",
+   "args": [
+    "Reading/Dune.md",
+    "---\nauthor_name: Frank Herbert\nrating: 5\nlegacy: true\n---\nGreat book #book\n",
+    {
+     "type": "tag",
+     "value": "#book"
+    },
+    [],
+    [
+     {
+      "kind": "rename",
+      "fromKey": "author_name",
+      "toKey": "author",
+      "overwrite": false
+     },
+     {
+      "kind": "delete",
+      "key": "legacy"
+     }
+    ]
+   ],
+   "expected": {
+    "path": "Reading/Dune.md",
+    "matchedScope": true,
+    "matchedFilters": true,
+    "changed": true,
+    "beforeFrontmatter": "author_name: Frank Herbert\nrating: 5\nlegacy: true",
+    "afterFrontmatter": "author: Frank Herbert\nrating: 5",
+    "nextContent": "---\nauthor: Frank Herbert\nrating: 5\n---\nGreat book #book\n",
+    "changes": [
+     {
+      "key": "author_name -> author",
+      "action": "renamed",
+      "before": "Frank Herbert",
+      "after": "Frank Herbert"
+     },
+     {
+      "key": "legacy",
+      "action": "deleted",
+      "before": true
+     }
+    ],
+    "diffLines": [
+     {
+      "kind": "changed",
+      "beforeLine": "author_name: Frank Herbert",
+      "afterLine": "author: Frank Herbert"
+     },
+     {
+      "kind": "same",
+      "beforeLine": "rating: 5",
+      "afterLine": "rating: 5"
+     },
+     {
+      "kind": "removed",
+      "beforeLine": "legacy: true",
+      "afterLine": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "chained-pipeline-typecast-regex-merge-and-filter",
+   "args": [
+    "Projects/App.md",
+    "---\nstatus: draft-v1\npriority: \"2\"\ndue: 2026/12/01\nfirst: Ada\nlast: Lovelace\n---\n# App\n",
+    {
+     "type": "vault",
+     "value": ""
+    },
+    [
+     {
+      "key": "status",
+      "operator": "contains",
+      "value": "draft"
+     }
+    ],
+    [
+     {
+      "kind": "type-cast",
+      "key": "priority",
+      "targetType": "number"
+     },
+     {
+      "kind": "type-cast",
+      "key": "due",
+      "targetType": "date"
+     },
+     {
+      "kind": "regex-replace",
+      "key": "status",
+      "pattern": "^draft-v\\d+$",
+      "flags": "i",
+      "replacement": "active"
+     },
+     {
+      "kind": "merge-keys",
+      "sourceKeys": [
+       "first",
+       "last"
+      ],
+      "targetKey": "owner",
+      "mode": "join",
+      "separator": " ",
+      "deleteSources": true
+     }
+    ]
+   ],
+   "expected": {
+    "path": "Projects/App.md",
+    "matchedScope": true,
+    "matchedFilters": true,
+    "changed": true,
+    "beforeFrontmatter": "status: draft-v1\npriority: \"2\"\ndue: 2026/12/01\nfirst: Ada\nlast: Lovelace",
+    "afterFrontmatter": "status: active\npriority: 2\ndue: 2026-12-01\nowner: Ada Lovelace",
+    "nextContent": "---\nstatus: active\npriority: 2\ndue: 2026-12-01\nowner: Ada Lovelace\n---\n# App\n",
+    "changes": [
+     {
+      "key": "priority",
+      "action": "updated",
+      "before": "2",
+      "after": 2
+     },
+     {
+      "key": "due",
+      "action": "updated",
+      "before": "2026/12/01",
+      "after": "2026-12-01"
+     },
+     {
+      "key": "status",
+      "action": "updated",
+      "before": "draft-v1",
+      "after": "active"
+     },
+     {
+      "key": "owner",
+      "action": "inserted",
+      "after": "Ada Lovelace"
+     }
+    ],
+    "diffLines": [
+     {
+      "kind": "changed",
+      "beforeLine": "status: draft-v1",
+      "afterLine": "status: active"
+     },
+     {
+      "kind": "changed",
+      "beforeLine": "priority: \"2\"",
+      "afterLine": "priority: 2"
+     },
+     {
+      "kind": "changed",
+      "beforeLine": "due: 2026/12/01",
+      "afterLine": "due: 2026-12-01"
+     },
+     {
+      "kind": "changed",
+      "beforeLine": "first: Ada",
+      "afterLine": "owner: Ada Lovelace"
+     },
+     {
+      "kind": "removed",
+      "beforeLine": "last: Lovelace",
+      "afterLine": ""
+     }
+    ]
+   }
+  },
+  {
+   "name": "split-key-into-named-targets-and-delete-source",
+   "args": [
+    "Contacts/Ada.md",
+    "---\nfull_name: Ada, Lovelace\n---\nNotes\n",
+    {
+     "type": "vault",
+     "value": ""
+    },
+    [],
+    [
+     {
+      "kind": "split-key",
+      "sourceKey": "full_name",
+      "delimiter": ",",
+      "targetKeys": [
+       "first_name",
+       "last_name"
+      ],
+      "deleteSource": true
+     }
+    ]
+   ],
+   "expected": {
+    "path": "Contacts/Ada.md",
+    "matchedScope": true,
+    "matchedFilters": true,
+    "changed": true,
+    "beforeFrontmatter": "full_name: Ada, Lovelace",
+    "afterFrontmatter": "first_name: Ada\nlast_name: Lovelace",
+    "nextContent": "---\nfirst_name: Ada\nlast_name: Lovelace\n---\nNotes\n",
+    "changes": [
+     {
+      "key": "first_name",
+      "action": "inserted",
+      "after": "Ada"
+     },
+     {
+      "key": "last_name",
+      "action": "inserted",
+      "after": "Lovelace"
+     },
+     {
+      "key": "full_name",
+      "action": "deleted",
+      "before": "Ada, Lovelace"
+     }
+    ],
+    "diffLines": [
+     {
+      "kind": "changed",
+      "beforeLine": "full_name: Ada, Lovelace",
+      "afterLine": "first_name: Ada"
+     },
+     {
+      "kind": "added",
+      "beforeLine": "",
+      "afterLine": "last_name: Lovelace"
+     }
+    ]
+   }
+  },
+  {
+   "name": "opaque-nested-map-and-object-list-never-flattened",
+   "args": [
+    "Projects/Structured.md",
+    "---\nmeta:\n  author: Ada\npeople:\n  - name: Ada\n    role: lead\n---\nBody\n",
+    {
+     "type": "vault",
+     "value": ""
+    },
+    [],
+    [
+     {
+      "kind": "type-cast",
+      "key": "meta",
+      "targetType": "list"
+     },
+     {
+      "kind": "regex-replace",
+      "key": "people",
+      "pattern": "Ada",
+      "flags": "g",
+      "replacement": "Grace"
+     }
+    ]
+   ],
+   "expected": {
+    "path": "Projects/Structured.md",
+    "matchedScope": true,
+    "matchedFilters": true,
+    "changed": false,
+    "beforeFrontmatter": "meta:\n  author: Ada\npeople:\n  - name: Ada\n    role: lead",
+    "afterFrontmatter": "meta:\n  author: Ada\npeople:\n  - name: Ada\n    role: lead",
+    "nextContent": "---\nmeta:\n  author: Ada\npeople:\n  - name: Ada\n    role: lead\n---\nBody\n",
+    "changes": [],
+    "diffLines": []
+   }
+  },
+  {
+   "name": "quoted-colon-list-parsed-as-list",
+   "args": [
+    "Reading/SciFi.md",
+    "---\nbooks:\n  - \"Dune: Messiah\"\n---\nBody\n",
+    {
+     "type": "vault",
+     "value": ""
+    },
+    [],
+    [
+     {
+      "kind": "regex-replace",
+      "key": "books",
+      "pattern": "Messiah",
+      "flags": "",
+      "replacement": "Children"
+     }
+    ]
+   ],
+   "expected": {
+    "path": "Reading/SciFi.md",
+    "matchedScope": true,
+    "matchedFilters": true,
+    "changed": true,
+    "beforeFrontmatter": "books:\n  - \"Dune: Messiah\"",
+    "afterFrontmatter": "books:\n  - \"Dune: Children\"",
+    "nextContent": "---\nbooks:\n  - \"Dune: Children\"\n---\nBody\n",
+    "changes": [
+     {
+      "key": "books",
+      "action": "updated",
+      "before": [
+       "Dune: Messiah"
+      ],
+      "after": [
+       "Dune: Children"
+      ]
+     }
+    ],
+    "diffLines": [
+     {
+      "kind": "same",
+      "beforeLine": "books:",
+      "afterLine": "books:"
+     },
+     {
+      "kind": "changed",
+      "beforeLine": "  - \"Dune: Messiah\"",
+      "afterLine": "  - \"Dune: Children\""
+     }
+    ]
+   }
+  },
+  {
+   "name": "mixed-eol-body-preserved-byte-for-byte",
+   "args": [
+    "Projects/MixedEol.md",
+    "---\r\ntitle: Mixed\r\n---\r\nLine1\nLine2\r\nLine3\n",
+    {
+     "type": "vault",
+     "value": ""
+    },
+    [],
+    [
+     {
+      "kind": "insert",
+      "key": "status",
+      "value": "ok",
+      "valueType": "string",
+      "overwrite": false
+     }
+    ]
+   ],
+   "expected": {
+    "path": "Projects/MixedEol.md",
+    "matchedScope": true,
+    "matchedFilters": true,
+    "changed": true,
+    "beforeFrontmatter": "title: Mixed",
+    "afterFrontmatter": "title: Mixed\nstatus: ok",
+    "nextContent": "---\r\ntitle: Mixed\r\nstatus: ok\r\n---\r\nLine1\nLine2\r\nLine3\n",
+    "changes": [
+     {
+      "key": "status",
+      "action": "inserted",
+      "after": "ok"
+     }
+    ],
+    "diffLines": [
+     {
+      "kind": "same",
+      "beforeLine": "title: Mixed",
+      "afterLine": "title: Mixed"
+     },
+     {
+      "kind": "added",
+      "beforeLine": "",
+      "afterLine": "status: ok"
+     }
+    ]
+   }
+  },
+  {
+   "name": "delete-wrapped-multiline-scalar-removes-entire-block",
+   "args": [
+    "Projects/Wrapped.md",
+    "---\ntitle: Doc\ndescription: This is a long\n  wrapped text\nstatus: x\n---\nBody\n",
+    {
+     "type": "vault",
+     "value": ""
+    },
+    [],
+    [
+     {
+      "kind": "delete",
+      "key": "description"
+     }
+    ]
+   ],
+   "expected": {
+    "path": "Projects/Wrapped.md",
+    "matchedScope": true,
+    "matchedFilters": true,
+    "changed": true,
+    "beforeFrontmatter": "title: Doc\ndescription: This is a long\n  wrapped text\nstatus: x",
+    "afterFrontmatter": "title: Doc\nstatus: x",
+    "nextContent": "---\ntitle: Doc\nstatus: x\n---\nBody\n",
+    "changes": [
+     {
+      "key": "description",
+      "action": "deleted",
+      "before": "description: This is a long\n  wrapped text"
+     }
+    ],
+    "diffLines": [
+     {
+      "kind": "same",
+      "beforeLine": "title: Doc",
+      "afterLine": "title: Doc"
+     },
+     {
+      "kind": "removed",
+      "beforeLine": "description: This is a long",
+      "afterLine": ""
+     },
+     {
+      "kind": "removed",
+      "beforeLine": "  wrapped text",
+      "afterLine": ""
+     },
+     {
+      "kind": "same",
+      "beforeLine": "status: x",
+      "afterLine": "status: x"
+     }
+    ]
+   }
+  },
+  {
+   "name": "inline-map-marked-opaque-never-flattened",
+   "args": [
+    "Projects/InlineMap.md",
+    "---\nmeta: {a: 1}\n---\nBody\n",
+    {
+     "type": "vault",
+     "value": ""
+    },
+    [],
+    [
+     {
+      "kind": "type-cast",
+      "key": "meta",
+      "targetType": "list"
+     },
+     {
+      "kind": "regex-replace",
+      "key": "meta",
+      "pattern": "a",
+      "flags": "g",
+      "replacement": "b"
+     }
+    ]
+   ],
+   "expected": {
+    "path": "Projects/InlineMap.md",
+    "matchedScope": true,
+    "matchedFilters": true,
+    "changed": false,
+    "beforeFrontmatter": "meta: {a: 1}",
+    "afterFrontmatter": "meta: {a: 1}",
+    "nextContent": "---\nmeta: {a: 1}\n---\nBody\n",
+    "changes": [],
+    "diffLines": []
+   }
+  },
+  {
+   "name": "rename-opaque-nested-map-with-overwrite-preserves-structure",
+   "args": [
+    "Projects/RenameMap.md",
+    "---\nmeta2: old\nmeta:\n  a: 1\n---\nBody\n",
+    {
+     "type": "vault",
+     "value": ""
+    },
+    [],
+    [
+     {
+      "kind": "rename",
+      "fromKey": "meta",
+      "toKey": "meta2",
+      "overwrite": true
+     }
+    ]
+   ],
+   "expected": {
+    "path": "Projects/RenameMap.md",
+    "matchedScope": true,
+    "matchedFilters": true,
+    "changed": true,
+    "beforeFrontmatter": "meta2: old\nmeta:\n  a: 1",
+    "afterFrontmatter": "meta2:\n  a: 1",
+    "nextContent": "---\nmeta2:\n  a: 1\n---\nBody\n",
+    "changes": [
+     {
+      "key": "meta -> meta2",
+      "action": "renamed",
+      "before": "  a: 1",
+      "after": "  a: 1"
+     }
+    ],
+    "diffLines": [
+     {
+      "kind": "changed",
+      "beforeLine": "meta2: old",
+      "afterLine": "meta2:"
+     },
+     {
+      "kind": "removed",
+      "beforeLine": "meta:",
+      "afterLine": ""
+     },
+     {
+      "kind": "same",
+      "beforeLine": "  a: 1",
+      "afterLine": "  a: 1"
+     }
+    ]
+   }
+  },
+  {
+   "name": "rename-opaque-wrapped-scalar-with-overwrite-preserves-structure",
+   "args": [
+    "Projects/RenameWrap.md",
+    "---\nsummary: old\ndesc: This is\n  wrapped text\n---\nBody\n",
+    {
+     "type": "vault",
+     "value": ""
+    },
+    [],
+    [
+     {
+      "kind": "rename",
+      "fromKey": "desc",
+      "toKey": "summary",
+      "overwrite": true
+     }
+    ]
+   ],
+   "expected": {
+    "path": "Projects/RenameWrap.md",
+    "matchedScope": true,
+    "matchedFilters": true,
+    "changed": true,
+    "beforeFrontmatter": "summary: old\ndesc: This is\n  wrapped text",
+    "afterFrontmatter": "summary: This is\n  wrapped text",
+    "nextContent": "---\nsummary: This is\n  wrapped text\n---\nBody\n",
+    "changes": [
+     {
+      "key": "desc -> summary",
+      "action": "renamed",
+      "before": "desc: This is\n  wrapped text",
+      "after": "desc: This is\n  wrapped text"
+     }
+    ],
+    "diffLines": [
+     {
+      "kind": "changed",
+      "beforeLine": "summary: old",
+      "afterLine": "summary: This is"
+     },
+     {
+      "kind": "removed",
+      "beforeLine": "desc: This is",
+      "afterLine": ""
+     },
+     {
+      "kind": "same",
+      "beforeLine": "  wrapped text",
+      "afterLine": "  wrapped text"
+     }
+    ]
+   }
+  }
+ ]
+}
