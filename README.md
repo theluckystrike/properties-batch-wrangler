@@ -8,7 +8,7 @@ All property scanning, previews, pipelines, side-by-side diffs, saved recipes, a
 
 <img src="https://raw.githubusercontent.com/theluckystrike/properties-batch-wrangler/HEAD/docs/properties-batch-wrangler.gif" alt="Previewing and applying a batch frontmatter property edit inside Obsidian" width="720">
 
-Pro costs $15 one time or $5 a month. Choose [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=properties-batch-wrangler) or the [$15 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=properties-batch-wrangler).
+Pro costs $29 one time or $9 a month. Choose [GitHub Sponsors](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&metadata_source=properties-batch-wrangler) or the [$29 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=properties-batch-wrangler).
 
 ### Batch insert, rename, or delete a property
 
@@ -66,7 +66,7 @@ The command "What Pro adds" shows each paid feature with an interactive demo on 
 - Save, edit, and run reusable multi-step wrangler recipes in one click from settings or the command palette.
 - Revert an entire batch atomically in one click while automatically skipping notes edited after the batch.
 
-Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.
+Sponsor $9 a month, or $29 once. When you have paid $29 in total, Pro stays on.
 
 <img src="https://raw.githubusercontent.com/theluckystrike/properties-batch-wrangler/HEAD/docs/settings.png" alt="Settings panel with default scope, status bar toggle, batch shortcuts, and Pro options" width="720">
 
@@ -103,7 +103,7 @@ Yes. All parsing, previews, pipelines, diff rendering, recipes, and undo run in 
 
 ## Payment, account and network
 
-The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $5 a month or more, or $15 once. A total payment of $15 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.
+The core features are free. Pro features need a GitHub Sponsors sponsorship of theluckystrike: $9 a month or more, or $29 once. A total payment of $29 meets the payment requirement for Pro without further payment. Sign-in and the checks below still apply. Your notes stay readable and editable with or without Pro.
 
 [One payment turns on Pro in every NoteMods plugin](https://notemods.com/pro/).
 
