@@ -80,10 +80,21 @@ export class SingleActionWrangleModal extends Modal {
 		}
 	}
 
+	private onModalKeyDown = (evt: KeyboardEvent): void => {
+		if ((evt.metaKey || evt.ctrlKey) && evt.key === 'Enter') {
+			if (!this.isApplying && this.applyBtn && !this.applyBtn.disabled) {
+				evt.preventDefault();
+				evt.stopPropagation();
+				void this.runApply();
+			}
+		}
+	};
+
 	onOpen(): void {
 		this.modalEl.addClass('pbw-single-modal');
 		const { contentEl } = this;
 		contentEl.empty();
+		contentEl.addEventListener('keydown', this.onModalKeyDown);
 
 		contentEl.createEl('h2', { text: 'Batch wrangle a property' });
 		contentEl.createEl('p', {
@@ -97,8 +108,8 @@ export class SingleActionWrangleModal extends Modal {
 
 		// Scope row
 		const scopeRow = form.createDiv({ cls: 'pbw-row' });
-		scopeRow.createEl('label', { text: 'Scope' });
-		const scopeSel = scopeRow.createEl('select');
+		scopeRow.createEl('label', { text: 'Scope', attr: { for: 'pbw-scope-input' } });
+		const scopeSel = scopeRow.createEl('select', { attr: { 'aria-label': 'Scope type' } });
 		scopeSel.createEl('option', { value: 'folder', text: 'Folder' });
 		scopeSel.createEl('option', { value: 'tag', text: 'Tag' });
 		if (this.plugin.isProActive()) {
@@ -109,12 +120,20 @@ export class SingleActionWrangleModal extends Modal {
 		const scopeInput = scopeRow.createEl('input', {
 			type: 'text',
 			placeholder: this.scopeType === 'tag' ? 'Tag name (for example book)' : 'Folder prefix (for example Projects)',
+			attr: { id: 'pbw-scope-input' },
 		});
 		scopeInput.value = this.scopeValue;
 		scopeInput.disabled = this.scopeType === 'vault';
 		scopeInput.addEventListener('input', () => {
 			this.scopeValue = scopeInput.value;
 			this.invalidatePreview();
+		});
+		scopeInput.addEventListener('keydown', (evt) => {
+			if (evt.key === 'Enter' && !evt.shiftKey && !evt.metaKey && !evt.ctrlKey && !evt.altKey) {
+				evt.preventDefault();
+				evt.stopPropagation();
+				void this.runPreview();
+			}
 		});
 
 		scopeSel.addEventListener('change', () => {
@@ -144,12 +163,26 @@ export class SingleActionWrangleModal extends Modal {
 			dynamicFields.empty();
 
 			const keyRow = dynamicFields.createDiv({ cls: 'pbw-row' });
-			keyRow.createEl('label', { text: this.actionKind === 'rename' ? 'Old property key' : 'Property key' });
-			const keyInput = keyRow.createEl('input', { type: 'text', placeholder: 'status' });
+			keyRow.createEl('label', {
+				text: this.actionKind === 'rename' ? 'Old property key' : 'Property key',
+				attr: { for: 'pbw-key-input' },
+			});
+			const keyInput = keyRow.createEl('input', {
+				type: 'text',
+				placeholder: 'status',
+				attr: { id: 'pbw-key-input' },
+			});
 			keyInput.value = this.key;
 			keyInput.addEventListener('input', () => {
 				this.key = keyInput.value;
 				this.invalidatePreview();
+			});
+			keyInput.addEventListener('keydown', (evt) => {
+				if (evt.key === 'Enter' && !evt.shiftKey && !evt.metaKey && !evt.ctrlKey && !evt.altKey) {
+					evt.preventDefault();
+					evt.stopPropagation();
+					void this.runPreview();
+				}
 			});
 
 			if (this.actionKind === 'insert') {
@@ -222,7 +255,10 @@ export class SingleActionWrangleModal extends Modal {
 			});
 		}
 
-		this.previewEl = contentEl.createDiv({ cls: 'pbw-preview' });
+		this.previewEl = contentEl.createDiv({
+			cls: 'pbw-preview',
+			attr: { role: 'status', 'aria-live': 'polite' },
+		});
 
 		previewBtn.addEventListener('click', () => {
 			void this.runPreview();
@@ -382,6 +418,7 @@ export class SingleActionWrangleModal extends Modal {
 	}
 
 	onClose(): void {
+		this.contentEl.removeEventListener('keydown', this.onModalKeyDown);
 		this.contentEl.empty();
 	}
 }
@@ -578,7 +615,10 @@ export class PipelineWrangleModal extends Modal {
 		applyBtn.disabled = true;
 		this.applyBtn = applyBtn;
 
-		this.previewEl = contentEl.createDiv({ cls: 'pbw-preview' });
+		this.previewEl = contentEl.createDiv({
+			cls: 'pbw-preview',
+			attr: { role: 'status', 'aria-live': 'polite' },
+		});
 
 		previewBtn.addEventListener('click', () => {
 			void this.runPreview();

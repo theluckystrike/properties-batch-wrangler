@@ -1,7 +1,7 @@
 {
   "id": "properties-batch-wrangler",
   "name": "Properties Batch Wrangler",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "minAppVersion": "1.13.4",
   "description": "Batch insert, rename, delete, and transform YAML frontmatter properties across notes.",
   "author": "Michael Lip",

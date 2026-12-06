@@ -51,8 +51,17 @@ export default class PropertiesBatchWranglerPlugin extends Plugin {
 
 		this.statusBarEl = this.addStatusBarItem();
 		this.statusBarEl.addClass('pbw-status-bar');
+		this.statusBarEl.setAttr('role', 'button');
+		this.statusBarEl.setAttr('tabindex', '0');
+		this.statusBarEl.setAttr('aria-label', 'Batch wrangle a property');
 		this.registerDomEvent(this.statusBarEl, 'click', () => {
 			this.openSingleActionModal();
+		});
+		this.registerDomEvent(this.statusBarEl, 'keydown', (evt: KeyboardEvent) => {
+			if (evt.key === 'Enter' || evt.key === ' ') {
+				evt.preventDefault();
+				this.openSingleActionModal();
+			}
 		});
 		this.refreshStatusBar();
 
@@ -112,6 +121,8 @@ export default class PropertiesBatchWranglerPlugin extends Plugin {
 	}
 
 	onunload(): void {
+		this.statusBarEl = null;
+		this.settingTab = null;
 		this.pro?.dispose();
 		this.pro = null;
 		bindPro(null);
@@ -192,7 +203,12 @@ export default class PropertiesBatchWranglerPlugin extends Plugin {
 				const normTags = cachedTags.map((t) => normalizeTag(t));
 				if (!normTags.some((t) => t === targetTag || t.startsWith(`${targetTag}/`))) continue;
 			}
-			const content = await vaultRead(file);
+			let content: string;
+			try {
+				content = await vaultRead(file);
+			} catch {
+				continue;
+			}
 			notes.push({ path: file.path, content, tags: cachedTags });
 		}
 		return notes;

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App, Modal, Notice, TFile } from 'obsidian-test-mocks/obsidian';
 import PropertiesBatchWranglerPlugin from '../src/main';
+import { SingleActionWrangleModal } from '../src/modals';
 import { bindPro, proUpgradeUrl } from '../src/pro';
 import { DEFAULT_SETTINGS, normalizeSettings, PropertiesBatchWranglerSettingTab } from '../src/settings';
 import type { WranglerRecipe } from '../src/types';
@@ -346,5 +347,35 @@ describe('Pro gates, atomic writes, recipes, and undo stack', () => {
 		expect(restored).toBe(1);
 		expect(plugin.undoStack.size()).toBe(1);
 		expect(plugin.undoStack.peek()?.files).toHaveLength(1);
+	});
+
+	it('skips unreadable notes in collectVaultNotes, exposes modal ARIA live regions, and cleans up on unload', async () => {
+		const { app, plugin } = await setup(
+			{
+				'Projects/Good.md': '---\nstatus: draft\n---\n# Good\n',
+				'Projects/Bad.md': '---\nstatus: draft\n---\n# Bad\n',
+			},
+			false,
+		);
+
+		const origCachedRead = app.vault.cachedRead.bind(app.vault);
+		vi.spyOn(app.vault, 'cachedRead').mockImplementation(async (file) => {
+			if (file.path === 'Projects/Bad.md') throw new Error('EACCES');
+			return origCachedRead(file);
+		});
+
+		const notes = await plugin.collectVaultNotes({ type: 'folder', value: 'Projects' });
+		expect(notes.map((n) => n.path)).toEqual(['Projects/Good.md']);
+
+		const modal = new SingleActionWrangleModal(app, plugin, 'status');
+		modal.onOpen();
+		expect(modal.contentEl.querySelector('.pbw-preview')?.getAttribute('role')).toBe('status');
+		expect(modal.contentEl.querySelector('.pbw-preview')?.getAttribute('aria-live')).toBe('polite');
+		expect(modal.contentEl.querySelector('label[for="pbw-scope-input"]')).not.toBeNull();
+		expect(modal.contentEl.querySelector('label[for="pbw-key-input"]')).not.toBeNull();
+
+		modal.onClose();
+		plugin.onunload();
+		expect(plugin.pro).toBeNull();
 	});
 });

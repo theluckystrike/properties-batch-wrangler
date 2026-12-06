@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { missingGates, whatProModel, whatProUrl } from '../src/license/github-obsidian';
+import { PRO_VALUE_HEADLINE, missingGates, whatProModel, whatProMonthlyUrl, whatProUrl } from '../src/license/github-obsidian';
+import { TIER2_CUTOFF_MS } from '../src/license/github';
 import { PRO_FEATURES } from '../src/pro-features';
 import { PRO_UI, SPONSORS } from '../src/pro';
 import { SAMPLE_WRANGLER_DATA, whatProFeatures } from '../src/what-pro';
@@ -54,14 +55,21 @@ describe('What Pro adds: feature list', () => {
 });
 
 describe('What Pro adds: price and button', () => {
-	it('the Sponsor $15 once button opens the one-time tab with metadata_source=<plugin id>-whatpro', () => {
+	it('builds one-time ($29) and monthly ($9/mo) Sponsor buttons with metadata_source=<plugin id>-whatpro', () => {
 		const m = whatProModel(null, { pluginId: manifest.id, features: PRO_FEATURES, priceText: PRO_UI.priceText }, SPONSORS);
-		expect(m.sponsorText).toBe('Sponsor $15 once');
+		expect(m.sponsorText).toBe('Sponsor $29 once');
 		expect(m.sponsorUrl).toBe(
-			'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&frequency=one-time&metadata_source=properties-batch-wrangler-whatpro-all',
+			'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&frequency=one-time&metadata_source=properties-batch-wrangler-whatpro-all',
 		);
 		expect(m.sponsorUrl).toBe(whatProUrl(SPONSORS, manifest.id));
+		expect(m.monthlySponsorText).toBe('Sponsor $9/mo (cancel anytime)');
+		expect(m.monthlySponsorUrl).toBe(
+			'https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690564&frequency=recurring&metadata_source=properties-batch-wrangler-whatpro-all',
+		);
+		expect(m.monthlySponsorUrl).toBe(whatProMonthlyUrl(SPONSORS, manifest.id));
 		expect(m.priceText).toBe(PRO_UI.priceText);
+		expect(TIER2_CUTOFF_MS).toBe(Date.parse('2026-12-04T00:00:00Z'));
+		expect(PRO_VALUE_HEADLINE).toContain('278+');
 	});
 });
 
