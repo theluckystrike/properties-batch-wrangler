@@ -19,7 +19,7 @@ export interface ParsedFrontmatter {
 }
 
 const ISO_DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
-const SLASH_DATE_RE = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/;
+const LOOSE_DATE_RE = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/;
 const ISO_DATETIME_RE = /^(\d{4}-\d{2}-\d{2})[T ]\d{2}:\d{2}/;
 
 export function isValidIsoDate(value: string): boolean {
@@ -36,9 +36,9 @@ export function isValidIsoDate(value: string): boolean {
 export function normalizeDateString(raw: string): string | null {
 	const trimmed = raw.trim();
 	if (isValidIsoDate(trimmed)) return trimmed;
-	const slash = SLASH_DATE_RE.exec(trimmed);
-	if (slash) {
-		const candidate = `${slash[1]}-${slash[2]!.padStart(2, '0')}-${slash[3]!.padStart(2, '0')}`;
+	const loose = LOOSE_DATE_RE.exec(trimmed);
+	if (loose) {
+		const candidate = `${loose[1]}-${loose[2]!.padStart(2, '0')}-${loose[3]!.padStart(2, '0')}`;
 		return isValidIsoDate(candidate) ? candidate : null;
 	}
 	const dt = ISO_DATETIME_RE.exec(trimmed);
@@ -130,6 +130,7 @@ function splitFlowItems(inner: string): string[] {
 	let current = '';
 	let quote: '"' | "'" | null = null;
 	let escaped = false;
+	let bracketDepth = 0;
 	for (let i = 0; i < inner.length; i++) {
 		const ch = inner[i]!;
 		if (quote === '"') {
@@ -158,7 +159,17 @@ function splitFlowItems(inner: string): string[] {
 			current += ch;
 			continue;
 		}
-		if (ch === ',') {
+		if (ch === '[' || ch === '{') {
+			bracketDepth += 1;
+			current += ch;
+			continue;
+		}
+		if ((ch === ']' || ch === '}') && bracketDepth > 0) {
+			bracketDepth -= 1;
+			current += ch;
+			continue;
+		}
+		if (ch === ',' && bracketDepth === 0) {
 			items.push(current.trim());
 			current = '';
 			continue;
@@ -169,6 +180,40 @@ function splitFlowItems(inner: string): string[] {
 		items.push(current.trim());
 	}
 	return items;
+}
+
+function hasUnquotedNestedFlow(inner: string): boolean {
+	let quote: '"' | "'" | null = null;
+	let escaped = false;
+	for (let i = 0; i < inner.length; i++) {
+		const ch = inner[i]!;
+		if (quote === '"') {
+			if (escaped) {
+				escaped = false;
+			} else if (ch === '\\') {
+				escaped = true;
+			} else if (ch === '"') {
+				quote = null;
+			}
+			continue;
+		}
+		if (quote === "'") {
+			if (ch === "'" && inner[i + 1] === "'") {
+				i++;
+			} else if (ch === "'") {
+				quote = null;
+			}
+			continue;
+		}
+		if (ch === '"' || ch === "'") {
+			quote = ch;
+			continue;
+		}
+		if (ch === '[' || ch === '{') {
+			return true;
+		}
+	}
+	return false;
 }
 
 function isBlockScalarHeader(rest: string): boolean {
@@ -208,7 +253,7 @@ function sliceFrontmatterRaw(content: string): {
 		const line = src.slice(pos, hasCr ? lineEnd - 1 : lineEnd);
 		const nextPos = nextLf === -1 ? src.length : nextLf + 1;
 
-		if (line === '---' || line === '...') {
+		if (/^(?:---|\.\.\.)[ \t]*$/.test(line)) {
 			return {
 				hasFrontmatter: true,
 				bom,
@@ -325,7 +370,7 @@ export function parseFrontmatter(content: string): ParsedFrontmatter {
 			}
 			if (!keys.includes(key)) keys.push(key);
 			const isInlineMap = restTrimmed.startsWith('{');
-			const isNestedFlow = restTrimmed.startsWith('[') && /[[{]/.test(restTrimmed.slice(1, -1));
+			const isNestedFlow = restTrimmed.startsWith('[') && hasUnquotedNestedFlow(restTrimmed.slice(1, -1));
 			const isMultilineWrapped = rawLines.length > 1;
 			if (isInlineMap || isNestedFlow || isMultilineWrapped) {
 				data[key] = rawLines.join('\n');

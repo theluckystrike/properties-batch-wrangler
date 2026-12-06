@@ -357,4 +357,16 @@ describe('lossless YAML frontmatter preservation and edge cases', () => {
 			{ kind: 'same', beforeLine: 'status: active', afterLine: 'status: active' },
 		]);
 	});
+
+	it('handles trailing spaces on closing frontmatter delimiter, loose dates, and quoted wikilinks in flow lists', () => {
+		const parsed = parseFrontmatter('---\ntitle: Spaces\nlinks: [alpha, "[[Doe, Jane]]", beta]\n---   \nBody\n');
+		expect(parsed.hasFrontmatter).toBe(true);
+		expect(parsed.data.title).toBe('Spaces');
+		expect(parsed.body).toBe('Body\n');
+		expect(parsed.data.links).toEqual(['alpha', '[[Doe, Jane]]', 'beta']);
+
+		expect(normalizeDateString('2026-4-5')).toBe('2026-04-05');
+		expect(normalizeDateString('2026.4.5')).toBe('2026-04-05');
+		expect(normalizeDateString('2026.02.30')).toBeNull();
+	});
 });

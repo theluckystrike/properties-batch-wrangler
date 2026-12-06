@@ -1,8 +1,11 @@
 {
 	"id": "properties-batch-wrangler",
 	"name": "Properties Batch Wrangler",
-	"version": "1.1.0",
-	"changes": [],
+	"version": "1.1.1",
+	"changes": [
+		"Recognized closing frontmatter delimiters with trailing whitespace and preserved nested brackets when splitting YAML flow lists.",
+		"Normalized single-digit hyphen and dot-separated dates (YYYY-M-D and YYYY.M.D) to ISO YYYY-MM-DD."
+	],
 	"tip": "Run \"Batch wrangle a property\" from the command palette or click the ribbon icon to preview and update YAML frontmatter across a folder or tag.",
 	"thanks": "Hi, I am Michael, a solo developer in Poland. Properties Batch Wrangler is one of over 100 small plugins that I make. Thank you for keeping your vault properties tidy with it.",
 	"related": [
